@@ -93,14 +93,20 @@ async function updateSchedule(time?: string, enabled?: boolean) {
   const [hours, minutes] = checkinTime.split(":").map(Number)
 
   // 计算下次执行时间
+  // 用户选择的时间 + 随机时间（0-30分钟）
   const now = new Date()
-  const nextTime = new Date()
-  nextTime.setHours(hours, minutes, 0, 0)
+  const baseTime = new Date()
+  baseTime.setHours(hours, minutes, 0, 0)
 
-  // 如果今天的时间已过，设置为明天
-  if (nextTime <= now) {
-    nextTime.setDate(nextTime.getDate() + 1)
+  // 如果今天的基础时间已过，设置为明天
+  if (baseTime <= now) {
+    baseTime.setDate(baseTime.getDate() + 1)
   }
+
+  // 加上随机时间（0-30分钟）
+  const randomMinutes = Math.floor(Math.random() * 31) // 0-30分钟
+  const nextTime = new Date(baseTime)
+  nextTime.setMinutes(nextTime.getMinutes() + randomMinutes)
 
   // 设置定时任务（每天重复）
   const alarmInfo: chrome.alarms.AlarmCreateInfo = {
@@ -109,7 +115,11 @@ async function updateSchedule(time?: string, enabled?: boolean) {
   }
 
   await chrome.alarms.create("juejinCheckin", alarmInfo)
-  console.log(`定时任务已设置，将在 ${nextTime.toLocaleString("zh-CN")} 执行`)
+  console.log(
+    `定时任务已设置，将在 ${nextTime.toLocaleString(
+      "zh-CN"
+    )} 执行（基础时间：${checkinTime} + ${randomMinutes}分钟随机）`
+  )
 }
 
 /**

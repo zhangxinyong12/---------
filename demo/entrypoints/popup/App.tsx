@@ -197,6 +197,7 @@ const App: React.FC = () => {
 
   /**
    * 更新下次执行时间显示
+   * 显示：用户选择时间 + 随机时间（0-30分钟）
    */
   const updateNextTimeDisplay = async () => {
     const settings = await getSettings();
@@ -208,22 +209,29 @@ const App: React.FC = () => {
 
     const [hours, minutes] = settings.time.split(':').map(Number);
     const now = new Date();
-    const nextTimeDate = new Date();
-    nextTimeDate.setHours(hours, minutes, 0, 0);
+    const baseTime = new Date();
+    baseTime.setHours(hours, minutes, 0, 0);
 
-    // 如果今天的时间已过，设置为明天
-    if (nextTimeDate <= now) {
-      nextTimeDate.setDate(nextTimeDate.getDate() + 1);
+    // 如果今天的基础时间已过，设置为明天
+    if (baseTime <= now) {
+      baseTime.setDate(baseTime.getDate() + 1);
     }
 
-    const timeStr = nextTimeDate.toLocaleString('zh-CN', {
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
+    // 计算时间范围（加上0-30分钟随机）
+    const minTime = new Date(baseTime);
+    const maxTime = new Date(baseTime);
+    maxTime.setMinutes(maxTime.getMinutes() + 30);
 
-    setNextTime(`下次执行时间：${timeStr}`);
+    const formatTime = (date: Date) => {
+      return date.toLocaleString('zh-CN', {
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    };
+
+    setNextTime(`下次执行时间：${formatTime(minTime)} - ${formatTime(maxTime)}（${settings.time} + 0-30分钟随机）`);
   };
 
   return (
@@ -240,7 +248,16 @@ const App: React.FC = () => {
           <Divider className="!my-3" />
 
           <Form layout="vertical" size="small">
-            <Form.Item label="每日执行时间">
+            <Form.Item
+              label="每日执行时间"
+              help={
+                <Text type="secondary" className="text-xs">
+                  实际执行时间 = 选择时间 + 随机时间（0-30分钟）
+                  <br />
+                  例如：选择 09:00，将在 09:00 - 09:30 之间随机执行
+                </Text>
+              }
+            >
               <TimePicker
                 value={time}
                 onChange={(value: Dayjs | null) => setTime(value)}

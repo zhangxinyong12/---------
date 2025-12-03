@@ -84,14 +84,8 @@ export function formatCheckinMessage(
   // 签到结果
   if (checkinResult.success) {
     message += `✅ 签到：${checkinResult.message}\n`
-    if (checkinResult.step) {
-      message += `📍 执行步骤：${checkinResult.step}\n`
-    }
   } else {
     message += `❌ 签到：${checkinResult.message}\n`
-    if (checkinResult.step) {
-      message += `📍 失败步骤：${checkinResult.step}\n`
-    }
     if (checkinResult.errorReason) {
       message += `⚠️ 失败原因：${checkinResult.errorReason}\n`
     }
@@ -101,14 +95,8 @@ export function formatCheckinMessage(
   if (lotteryResult) {
     if (lotteryResult.success) {
       message += `✅ 抽奖：${lotteryResult.message}\n`
-      if (lotteryResult.step) {
-        message += `📍 执行步骤：${lotteryResult.step}\n`
-      }
     } else {
       message += `❌ 抽奖：${lotteryResult.message}\n`
-      if (lotteryResult.step) {
-        message += `📍 失败步骤：${lotteryResult.step}\n`
-      }
       if (lotteryResult.errorReason) {
         message += `⚠️ 失败原因：${lotteryResult.errorReason}\n`
       }
